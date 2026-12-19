@@ -15,6 +15,7 @@ export const ToastProvider = ({ children }) => {
     timerRef.current = setTimeout(() => setToast(null), TOAST_DURATION);
   }, []);
 
+  // 의존성 [] + cleanup 만 반환: 언마운트될 때 남아 있는 토스트 타이머를 정리
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   return (

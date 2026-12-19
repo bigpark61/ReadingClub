@@ -13,6 +13,8 @@ export const useAsyncData = (fetcher) => {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
+  // 의존성 [fetcher, reloadKey] : 마운트 때 + 조회 조건(month·id 등)이 바뀌어 fetcher 가 새로 만들어질 때
+  // + reload() 로 reloadKey 가 바뀔 때 다시 실행 (fetcher 는 호출하는 쪽에서 useCallback 으로 고정)
   useEffect(() => {
     let ignore = false; // 이전 요청의 늦은 응답이 최신 화면을 덮어쓰지 않도록
 

@@ -8,6 +8,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(Boolean(supabase));
 
+  // 의존성 [] : 앱 시작(마운트) 때 1회만 세션 확인 + 구독, 언마운트 때 구독 해제
+  // (supabase 는 모듈 상수, setUser·setIsAuthLoading 은 React 가 참조를 보장하므로 의존성 불필요)
   useEffect(() => {
     if (!supabase) return undefined;
 
