@@ -46,6 +46,21 @@ export const AuthProvider = ({ children }) => {
       await requireSupabase().auth.signOut();
     };
 
+    // 비밀번호 찾기: 재설정 메일 발송. 메일 링크를 누르면 /reset-password 로 돌아오며 임시 세션이 생김
+    // (redirectTo 주소는 Supabase 대시보드 > Authentication > URL Configuration > Redirect URLs 에 등록 필요)
+    const requestPasswordReset = async (email) => {
+      const { error } = await requireSupabase().auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw new Error(toAuthMessage(error));
+    };
+
+    // 새 비밀번호 저장 (재설정 링크로 들어온 세션 또는 로그인 상태에서만 동작)
+    const updatePassword = async (password) => {
+      const { error } = await requireSupabase().auth.updateUser({ password });
+      if (error) throw new Error(toAuthMessage(error));
+    };
+
     return {
       user,
       nickname: user?.user_metadata?.nickname ?? user?.email?.split('@')[0] ?? '',
@@ -53,6 +68,8 @@ export const AuthProvider = ({ children }) => {
       signUp,
       signIn,
       signOut,
+      requestPasswordReset,
+      updatePassword,
     };
   }, [user, isAuthLoading]);
 
@@ -65,7 +82,9 @@ const toAuthMessage = (error) => {
   if (/already registered/i.test(msg)) return '이미 가입된 이메일입니다.';
   if (/Email not confirmed/i.test(msg)) return '이메일 인증을 완료한 뒤 로그인하세요.';
   if (/Password should be/i.test(msg)) return '비밀번호는 6자 이상이어야 합니다.';
-  if (/rate limit/i.test(msg)) return '요청이 너무 많습니다. 잠시 후 다시 시도하세요.';
+  if (/different from the old password/i.test(msg)) return '이전과 다른 비밀번호를 입력하세요.';
+  if (/Auth session missing/i.test(msg)) return '재설정 링크가 만료되었습니다. 비밀번호 찾기를 다시 진행하세요.';
+  if (/rate limit|security purposes/i.test(msg)) return '요청이 너무 많습니다. 잠시 후 다시 시도하세요.';
   return msg || '인증 요청에 실패했습니다.';
 };
 
