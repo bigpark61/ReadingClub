@@ -52,6 +52,9 @@ const LoginPage = () => {
         <Button type="submit" isLoading={isSubmitting}>{isSubmitting ? '로그인 중...' : '로그인'}</Button>
       </form>
       <p className="auth-switch">
+        비밀번호를 잊으셨나요? <Link to="/forgot-password" className="text-link">비밀번호 찾기</Link>
+      </p>
+      <p className="auth-switch">
         아직 회원이 아니신가요? <Link to="/signup" className="text-link">회원가입</Link>
       </p>
     </div>
